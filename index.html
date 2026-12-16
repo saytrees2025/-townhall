@@ -606,6 +606,7 @@ const SAMPLE = {
     {Time:'16 Dec, 6:00 PM',Message:'Day 2 retreat: breakfast boxes will be provided at the start of the day.'}
   ]
 };
+SAMPLE.awards=[]; 
 const MOCK = {
   login:(name,email,mode)=>{
     const guest=mode==='guest'; name=String(name||'').trim(); email=String(email||'').trim().toLowerCase();
@@ -1093,7 +1094,7 @@ function vHome(){
   h+=`<section class="sec"><div class="sec-head"><h2 class="t-h2">Explore</h2></div><div class="quick">
     ${qt('schedule','calendar-days','Schedule',DAYS.length+' days of plans','t-travel')}
     ${qt('games','gamepad-2','Team games',games.length+' games to play','t-game')}
-    ${qt('awards','trophy','Awards',rev+' of '+aw.length+' revealed','t-award')}
+    ${qt('awards','trophy','Awards',aw.length?rev+' of '+aw.length+' revealed':(()=>{const n=EVENTS.find(e=>String(e.Type).toLowerCase()==='award');return n?'Revealed '+dayLabel(n.d):'Coming soon';})(),'t-award')}
     ${qt('photos','camera','Photos',ALBUMS.length?ALBUMS.length+' albums shared':'Share yours','t-session')}
   </div></section>`;
   if(OFFLINE) h+=`<p class="offline">${I('cloud-off','sm')}You’re offline — showing the last saved info.</p>`;
@@ -1181,8 +1182,11 @@ function vAwards(){
   const aw=DATA.awards||[];
   let h=`<section class="band aw-band"><div class="art trophy">${ART.trophy()}</div>
     <div class="txt"><h1 class="t-script">Celebrating Our Team</h1><p class="sub">Together we achieve more</p></div>${ART.hills(64)}<div style="height:70px"></div></section>`;
-  if(!aw.length) return h+`<div class="card empty"><span class="ibub">${I('trophy')}</span>Award categories will be shared soon.</div>`;
   const rev=aw.filter(a=>a.Revealed), night=EVENTS.find(e=>String(e.Type).toLowerCase()==='award');
+  if(!aw.length) return h+`${night?`<div class="notice" style="margin-top:14px">${I('calendar-days','sm')}<span>Winners are revealed live at <b>${esc(night.Activity)}</b> · ${dayLabel(night.d)}, ${fmtTime(night.st)}</span></div>`:''}
+    <div class="card pad" style="margin-top:12px;display:flex;gap:14px;align-items:center">
+      <span class="ibub lg t-award">${I('sparkles')}</span>
+      <div><p class="t-h3">Stay tuned!</p><p class="t-sm muted" style="margin-top:2px">Award categories and winners will appear here during the ceremony.</p></div></div>`;
   h+=`<div class="card aw-prog" style="margin-top:14px"><span class="ibub sm t-award">${I('trophy','sm')}</span>
       <div style="flex:1"><b style="font-family:var(--round);font-weight:600">${rev.length} of ${aw.length} revealed</b><div class="bar" style="margin-top:6px"><div style="width:${rev.length/aw.length*100}%"></div></div></div></div>
     ${night?`<div class="notice" style="margin-top:10px">${I('calendar-days','sm')}<span>Winners are revealed live at <b>${esc(night.Activity)}</b> · ${dayLabel(night.d)}, ${fmtTime(night.st)}</span></div>`:''}
