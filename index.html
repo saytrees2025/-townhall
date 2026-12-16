@@ -567,7 +567,7 @@ const GAS = typeof google !== 'undefined' && google.script && google.script.run;
 const LIVE = !!(GAS || API_URL);
 
 const SAMPLE = {
-  settings:{EventName:'Town Hall Saytrees',Tagline:'Together we grow',FeedbackOpen:'Yes',PhotoSharingOpen:'Yes',OfficialAlbum:'',Contact:'HR Team — hr@saytrees.org'},
+  settings:{EventName:'Town Hall Saytrees',Tagline:'Together we grow',FeedbackOpen:'Yes',PhotoSharingOpen:'Yes',OfficialAlbum:'',Contact:'Prashanth — +91 8220846667'},
   schedule:[
     ['2026-12-17','09:30','10:00','Registration & Goodies Distribution','Registration Desk','','','Townhall'],
     ['2026-12-17','10:00','10:30','Welcome Address & Agenda Setting','','session','Speaker: Deokant Sir','Townhall'],
@@ -1370,9 +1370,15 @@ function sheetInfo(){
   <button class="btn secondary block" data-close style="margin-top:16px">Close</button>`;
 }
 function sheetContact(){
-  const s=DATA.settings||{};
-  return `<h2 class="t-h1" style="margin-bottom:10px">Contact us</h2><div class="notice green">${I('life-buoy','sm')}<span>${esc(s.Contact||'')}</span></div>
-  <button class="btn secondary block" data-close style="margin-top:16px">Close</button>`;
+  const s=DATA.settings||{}, c=String(s.Contact||'');
+  const m=c.match(/\+?\d[\d\s-]{7,}\d/), phone=m?m[0].trim():'', tel=phone.replace(/[^\d+]/g,'');
+  const who=phone?c.replace(phone,'').replace(/[-–—:,]+\s*$/,'').replace(/\b(no|ph|phone|mobile)\.?\s*$/i,'').trim():c;
+  return `<h2 class="t-h1" style="margin-bottom:12px">Contact us</h2>
+  <div class="card pad" style="display:flex;gap:14px;align-items:center">
+    <span class="ibub t-game">${I('phone')}</span>
+    <div style="flex:1"><b class="t-h3" style="display:block">${esc(who||'Event help desk')}</b>${phone?`<span class="muted num" style="font-weight:500">${esc(phone)}</span>`:''}</div></div>
+  ${tel?`<a class="btn primary block" href="tel:${esc(tel)}" style="margin-top:14px">${I('phone','sm')}<span>Call ${esc(who||'now')}</span></a>`:''}
+  <button class="btn secondary block" data-close style="margin-top:10px">Close</button>`;
 }
 function sheetAward(i){
   const a=(DATA.awards||[])[i]; if(!a) return '';
